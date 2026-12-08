@@ -1,0 +1,88 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: llm-qa-system
+  labels:
+    app: llm-qa-system
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: llm-qa-system
+  template:
+    metadata:
+      labels:
+        app: llm-qa-system
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      initContainers:
+        - name: seed-documents
+          image: llm-qa-system:0.4.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - sh
+            - -c
+            - if [ ! -f /data/docs/.seeded ]; then mkdir -p /data/docs /data/index && cp -n /app/data/docs/* /data/docs/ && touch /data/docs/.seeded; fi
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: api
+          image: llm-qa-system:0.4.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: llm-qa-config
+            - secretRef:
+                name: llm-qa-secrets
+          volumeMounts:
+            - name: data
+              mountPath: /app/data/docs
+              subPath: docs
+            - name: data
+              mountPath: /app/index
+              subPath: index
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: llm-qa-data

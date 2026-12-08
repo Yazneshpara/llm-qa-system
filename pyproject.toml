@@ -1,0 +1,9 @@
+[project]
+name = "llm-qa-system"
+version = "0.2.0"
+description = "Question answering over your own documents, with an evaluation suite"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]

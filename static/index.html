@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ask the Docs</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232f6f5e'/><text x='16' y='22' font-size='17' text-anchor='middle' fill='white' font-family='Georgia'>?</text></svg>">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="library" id="library">
+      <div class="library-head">
+        <h2>Your documents</h2>
+        <button type="button" class="icon-button close-library" id="close-library" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <label class="drop" id="drop">
+        <input type="file" id="file-input" multiple accept=".pdf,.docx,.txt,.md" hidden>
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+        <strong>Drop files here</strong>
+        <span>or click to browse. PDF, Word, TXT or Markdown, up to 25 MB each.</span>
+      </label>
+      <div class="notice" id="upload-status" hidden></div>
+
+      <ul class="doc-list" id="doc-items"></ul>
+
+      <section class="panel">
+        <h3>Hallucination check</h3>
+        <label class="toggle">
+          <input type="checkbox" id="check-toggle" checked>
+          <span>Check every answer against its sources</span>
+        </label>
+      </section>
+
+      <section class="panel">
+        <h3>Test my documents</h3>
+        <p>Writes questions from your files, plus a few they can't answer, then grades every reply and flags hallucinations.</p>
+        <div class="row">
+          <select id="test-size" aria-label="Number of questions">
+            <option value="6">6 questions</option>
+            <option value="10" selected>10 questions</option>
+            <option value="20">20 questions</option>
+          </select>
+          <button type="button" class="primary" id="run-test">Run test</button>
+        </div>
+        <div class="progress" id="test-progress" hidden>
+          <div class="bar"><span id="test-bar"></span></div>
+          <p id="test-stage"></p>
+        </div>
+        <button type="button" class="link" id="open-report" hidden>Open the last report</button>
+      </section>
+    </aside>
+
+    <div class="app">
+      <header class="top">
+        <div class="brand">
+          <button type="button" class="icon-button open-library" id="open-library" aria-label="Documents">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+          <div class="logo">?</div>
+          <div>
+            <h1>Ask the Docs</h1>
+            <p class="subtitle">Answers come only from your documents, with sources.</p>
+          </div>
+        </div>
+        <div class="status" id="status"><span class="dot"></span><span id="status-text">Connecting</span></div>
+      </header>
+
+      <main class="chat" id="chat">
+        <section class="welcome" id="welcome">
+          <h2 id="welcome-title">What would you like to know?</h2>
+          <p id="doc-summary">Loading your documents</p>
+          <div class="examples" id="examples"></div>
+        </section>
+      </main>
+
+      <form class="composer" id="ask-form">
+        <textarea id="question" rows="1" placeholder="Ask a question about your documents" maxlength="2000" required></textarea>
+        <button type="submit" id="send" aria-label="Send">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+      <p class="hint">Press Enter to send, Shift and Enter for a new line.</p>
+    </div>
+  </div>
+
+  <div class="drag-overlay" id="drag-overlay" hidden><div>Drop to add to your documents</div></div>
+
+  <dialog class="report" id="report">
+    <div class="report-head">
+      <h2>Test report</h2>
+      <button type="button" class="icon-button" id="close-report" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <div class="report-body" id="report-body"></div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
